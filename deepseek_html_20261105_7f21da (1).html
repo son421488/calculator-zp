@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>Калькулятор зарплаты</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:#eef2f7;color:#0f172a;min-height:100vh;
+    padding-bottom:calc(26px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%);
+    color:#fff;padding:calc(20px + env(safe-area-inset-top)) 18px 56px;
+    border-radius:0 0 28px 28px;
+  }
+  .hdr{max-width:520px;margin:0 auto}
+  header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:6px 0 0;font-size:12.5px;opacity:.85;line-height:1.45}
+  .app{max-width:520px;margin:-36px auto 0;padding:0 14px}
+  .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(15,23,42,.07);margin-bottom:14px}
+  .card-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#7b8aa0;margin-bottom:12px}
+
+  input{
+    width:100%;border:1.5px solid #e2e8f0;background:#f8fafc;border-radius:12px;
+    padding:12px 14px;font-size:16px;font-weight:600;color:#0f172a;font-family:inherit;
+    outline:none;transition:border-color .18s, box-shadow .18s, background .18s;
+    -webkit-appearance:none;appearance:none;
+  }
+  input::placeholder{color:#b6c1d1;font-weight:500}
+  input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+
+  .days-wrap{display:flex;align-items:center;gap:10px}
+  .days-wrap input{flex:1;font-size:22px;font-weight:700;text-align:center}
+  .days-unit{font-size:14px;font-weight:600;color:#7b8aa0}
+  .hint{font-size:12.5px;color:#94a3b8;margin-top:10px}
+
+  .box-row{
+    display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;
+    column-gap:12px;row-gap:1px;padding:10px 0;align-items:center;
+    border-bottom:1px solid #eef2f8;
+  }
+  .box-list .box-row:first-child{padding-top:0}
+  .box-list .box-row:last-child{border-bottom:none;padding-bottom:0}
+  .box-name{grid-column:1;grid-row:1;font-size:15px;font-weight:600;align-self:end}
+  .box-rate{grid-column:1;grid-row:2;font-size:11.5px;color:#94a3b8;align-self:start}
+  .box-row input{grid-column:2;grid-row:1;width:92px;padding:9px 10px;font-size:16px;text-align:right;border-radius:11px}
+  .box-sum{grid-column:2;grid-row:2;text-align:right;font-size:12px;font-weight:700;color:#059669;font-variant-numeric:tabular-nums;align-self:start}
+
+  .res{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;font-size:14px;color:#64748b}
+  .res b{font-size:15px;font-weight:700;color:#0f172a;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .res-strong{border-top:1px dashed #e2e8f0;margin-top:4px;padding-top:11px}
+  .res-strong span{color:#0f172a;font-weight:700}
+  .note{font-size:12px;line-height:1.5;color:#64748b;background:#f8fafc;border-radius:11px;padding:10px 12px;margin-top:12px}
+
+  .total-card{
+    background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#3b82f6);color:#fff;
+    border-radius:18px;padding:18px;box-shadow:0 12px 26px rgba(37,99,235,.35);margin-bottom:14px;
+  }
+  .total-card span{display:block;font-size:12px;opacity:.85;letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+  .total-card strong{display:block;margin-top:6px;font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+
+  .reset{width:100%;padding:14px;border-radius:14px;border:1.5px solid #dbe3ee;background:#fff;color:#64748b;
+    font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:.15s}
+  .reset:active{background:#f1f5f9;transform:scale(.99)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <h1>Калькулятор зарплаты</h1>
+    <p>Оклад 2 717 ₽/день · короба · районный коэффициент 30%</p>
+  </div>
+</header>
+
+<main class="app">
+
+  <section class="card">
+    <div class="card-title">Отработанные дни</div>
+    <div class="days-wrap">
+      <input id="days" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Количество отработанных дней">
+      <span class="days-unit">дн.</span>
+    </div>
+    <div class="hint">1 день = 2 717 ₽ оклада</div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">Собранные короба</div>
+    <div class="box-list">
+
+      <div class="box-row">
+        <div class="box-name">Заморозка</div>
+        <div class="box-rate">1,2075 ₽ / короб</div>
+        <input id="freeze" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Короба заморозки">
+        <div class="box-sum" id="freeze-sum">0,00 ₽</div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-name">ФРОВ</div>
+        <div class="box-rate">1,46 ₽ / короб</div>
+        <input id="frov" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Короба ФРОВ">
+        <div class="box-sum" id="frov-sum">0,00 ₽</div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-name">Фреш</div>
+        <div class="box-rate">0,77 ₽ / короб</div>
+        <input id="fresh" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Короба фреш">
+        <div class="box-sum" id="fresh-sum">0,00 ₽</div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-name">Алко</div>
+        <div class="box-rate">1,03 ₽ / короб</div>
+        <input id="alco" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Короба алко">
+        <div class="box-sum" id="alco-sum">0,00 ₽</div>
+      </div>
+
+      <div class="box-row">
+        <div class="box-name">Сухой</div>
+        <div class="box-rate">1,03 ₽ / короб</div>
+        <input id="dry" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Короба сухой">
+        <div class="box-sum" id="dry-sum">0,00 ₽</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">Расчёт</div>
+
+    <div class="res">
+      <span>Оклад (<span id="days-echo">0</span> дн. × 2 717 ₽)</span>
+      <b id="r-oklad">0,00 ₽</b>
+    </div>
+
+    <div class="res">
+      <span>Короба по тарифу</span>
+      <b id="r-base">0,00 ₽</b>
+    </div>
+
+    <div id="extra-block" class="hidden">
+      <div class="res">
+        <span>Превышение нормы ×2</span>
+        <b id="r-extra">0,00 ₽</b>
+      </div>
+      <div class="res">
+        <span>Короба итого</span>
+        <b id="r-boxpay">0,00 ₽</b>
+      </div>
+    </div>
+
+    <div class="res">
+      <span>Районный коэффициент 30%</span>
+      <b id="r-rk">0,00 ₽</b>
+    </div>
+
+    <div class="res res-strong">
+      <span>Короба с РК</span>
+      <b id="r-boxtotal">0,00 ₽</b>
+    </div>
+
+    <div class="note" id="note"></div>
+  </section>
+
+  <div class="total-card">
+    <span>Итого к выплате</span>
+    <strong id="r-total">0,00 ₽</strong>
+  </div>
+
+  <button class="reset" id="reset" type="button">Сбросить</button>
+
+</main>
+
+<script>
+  const DAY_RATE     = 2717;     // оклад за 1 день
+  const NORM_PER_DAY = 1700;     // порог двойной оплаты за день
+  const RK           = 0.30;     // районный коэффициент 30%
+
+  const RATES = [
+    { id: 'freeze', rate: 1.2075 },
+    { id: 'frov',   rate: 1.46  },
+    { id: 'fresh',  rate: 0.77 },
+    { id: 'alco',   rate: 1.03  },
+    { id: 'dry',    rate: 1.03  }
+  ];
+
+  const money = n => n.toLocaleString('ru-RU', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + ' ₽';
+
+  const num2 = n => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+
+  const getVal = id => {
+    const raw = document.getElementById(id).value.replace(/\s/g, '').replace(',', '.');
+    const n = parseFloat(raw);
+    return isFinite(n) && n > 0 ? n : 0;
+  };
+
+  function calc() {
+    const days  = getVal('days');
+    const oklad = days * DAY_RATE;
+
+    // Стоимость коробов по тарифу
+    let base = 0;
+    RATES.forEach(r => {
+      const sum = getVal(r.id) * r.rate;
+      base += sum;
+      document.getElementById(r.id + '-sum').textContent = money(sum);
+    });
+
+    // Порог двойной оплаты
+    const threshold = NORM_PER_DAY * days;
+
+    let boxPay = base;
+    let extra  = 0;
+
+    if (base > threshold) {
+      extra  = (base - threshold) * 2;   // всё сверх порога — в двойном размере
+      boxPay = threshold + extra;
+    }
+
+    const rk        = boxPay * RK;         // районный коэффициент на короба
+    const boxTotal  = boxPay + rk;
+    const total     = oklad + boxTotal;
+
+    // Вывод
+    document.getElementById('days-echo').textContent  = num2(days);
+    document.getElementById('r-oklad').textContent    = money(oklad);
+    document.getElementById('r-base').textContent     = money(base);
+    document.getElementById('r-extra').textContent    = money(extra);
+    document.getElementById('r-boxpay').textContent   = money(boxPay);
+    document.getElementById('r-rk').textContent       = money(rk);
+    document.getElementById('r-boxtotal').textContent = money(boxTotal);
+    document.getElementById('r-total').textContent    = money(total);
+
+    document.getElementById('extra-block').classList.toggle('hidden', extra <= 0);
+
+    let note = 'Порог двойной оплаты: 1 700 ₽ × ' + num2(days) + ' дн. = ' + money(threshold) + '.';
+    note += extra > 0
+      ? ' Порог превышен — короба сверх этой суммы оплачены в двойном размере.'
+      : ' Короба сверх этой суммы оплачиваются в двойном размере.';
+    note += ' Районный коэффициент 30% начисляется на сумму за короба.';
+    document.getElementById('note').textContent = note;
+  }
+
+  // Обработка ввода (только цифры, запятая и точка)
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', () => {
+      el.value = el.value.replace(/[^\d.,]/g, '');
+      calc();
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    document.querySelectorAll('input').forEach(el => el.value = '');
+    calc();
+    document.getElementById('days').focus();
+  });
+
+  calc();
+</script>
+</body>
+</html>
